@@ -1,16 +1,10 @@
-"""Головний модуль запуску Лабораторної роботи №2 (демонстрація та CLI-утиліта)."""
-
 import argparse
 from pathlib import Path
 import sys
 import time
-
 from labs.lab02.task1 import Admin, Session, User, UserAccount
 from labs.lab02.task2 import run_scanner
-
-
 def run_demo() -> None:
-    """Сценарій демонстрації функціоналу Завдання 1 (ООП)."""
     print("=" * 65)
     print("ДЕМОНСТРАЦІЯ ЗАВДАННЯ 1: ООП Модель користувачів та сесій")
     print("=" * 65)
@@ -60,7 +54,6 @@ def run_demo() -> None:
 
 
 def main() -> None:
-    """Точка входу CLI для запуску команд demo та analyze."""
     parser = argparse.ArgumentParser(
         description="Лабораторна робота №2: CLI утиліти кібербезпеки"
     )

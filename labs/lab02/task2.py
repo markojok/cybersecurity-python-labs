@@ -1,5 +1,3 @@
-"""Завдання 2: Варіант 5 — Сканер доступності мережевих сервісів та перевірка портів."""
-
 from dataclasses import asdict, dataclass
 import csv
 import json
@@ -18,7 +16,6 @@ DOMAIN_REGEX = re.compile(
     r"^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$"
 )
 
-# Словник стандартних портових сервісів для автоматичного визначення
 PORT_SERVICES = {
     22: "SSH",
     80: "HTTP",
@@ -30,7 +27,6 @@ PORT_SERVICES = {
 
 @dataclass
 class TargetResult:
-    """Дані про результат сканування хоста/порту."""
 
     host: str
     port: int
@@ -41,12 +37,10 @@ class TargetResult:
 
 
 def validate_host(host: str) -> bool:
-    """Валідація доменного імені або IP-адреси за допомогою регулярних виразів."""
     return bool(IP_REGEX.match(host) or DOMAIN_REGEX.match(host) or host == "localhost")
 
 
 def scan_target(host: str, port: int, service: str, timeout: float) -> TargetResult:
-    """Перевірка доступності хоста/порту через мережевий сокет."""
     if not validate_host(host):
         logging.warning("Некоректний синтаксис хоста: %s", host)
         return TargetResult(
@@ -120,7 +114,6 @@ def scan_target(host: str, port: int, service: str, timeout: float) -> TargetRes
 def run_scanner(
     targets_file: Path, out_csv: Path, timeout: float, verbose: bool = False
 ) -> None:
-    """Головна функція для виконання сканування цілей з файлу та формування звіту."""
     log_level = logging.DEBUG if verbose else logging.INFO
     logging.basicConfig(level=log_level, format="[%(levelname)s] %(message)s")
 

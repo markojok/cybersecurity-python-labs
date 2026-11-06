@@ -1,4 +1,3 @@
-"""Завдання 1: Модель користувача й облікового запису (ООП)."""
 from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -15,7 +14,6 @@ EMAIL_REGEX = re.compile(
 
 
 class User:
-    """Клас користувача системи з безпечним збереженням хешованого пароля."""
 
     def __init__(
         self, username: str, email: str, role: str = "user", active: bool = True
@@ -29,18 +27,15 @@ class User:
 
     @property
     def email(self) -> str:
-        """Геттер для email."""
         return self._email
 
     @email.setter
     def email(self, value: str) -> None:
-        """Сеттер для email з валідацією за допомогою регулярного виразу."""
         if not EMAIL_REGEX.match(value):
             raise ValueError(f"Некоректний формат email: '{value}'")
         self._email = value
 
     def set_password(self, password: str) -> None:
-        """Встановлення пароля з використанням PBKDF2-HMAC-SHA256 та випадкової солі."""
         if not password:
             raise ValueError("Пароль не може бути порожнім.")
         self.__password_salt = os.urandom(16)
@@ -53,7 +48,6 @@ class User:
         self.__password_hash = hash_bytes.hex()
 
     def check_password(self, password: str) -> bool:
-        """Перевірка пароля з безпечним порівнянням за часом (hmac.compare_digest)."""
         if not self.__password_hash or not self.__password_salt:
             return False
         hash_bytes = hashlib.pbkdf2_hmac(
@@ -65,7 +59,6 @@ class User:
         return hmac.compare_digest(hash_bytes.hex(), self.__password_hash)
 
     def deactivate(self) -> None:
-        """Деактивація облікового запису користувача."""
         self.active = False
 
     def __str__(self) -> str:
@@ -74,7 +67,6 @@ class User:
 
 
 class Admin(User):
-    """Клас адміністратора системи з підтримкою прав доступу (наслідування)."""
 
     def __init__(
         self,
@@ -89,15 +81,12 @@ class Admin(User):
         )
 
     def grant_permission(self, permission: str) -> None:
-        """Надання права доступу."""
         self.permissions.add(permission)
 
     def revoke_permission(self, permission: str) -> None:
-        """Відкликання права доступу."""
         self.permissions.discard(permission)
 
     def has_permission(self, permission: str) -> bool:
-        """Перевірка наявності права доступу."""
         return permission in self.permissions
 
     def __str__(self) -> str:
@@ -107,7 +96,6 @@ class Admin(User):
 
 
 class Session:
-    """Клас сесії користувача з контролем таймауту."""
 
     def __init__(self, ip: str) -> None:
         self.ip = ip
@@ -116,11 +104,9 @@ class Session:
         self.last_activity: datetime = now
 
     def touch(self) -> None:
-        """Оновлення часу останньої активності."""
         self.last_activity = datetime.now(timezone.utc)
 
     def is_active(self, timeout_sec: int) -> bool:
-        """Перевірка, чи не минув таймаут сесії."""
         if timeout_sec <= 0:
             raise ValueError("Параметр timeout_sec повинен бути додатним.")
         elapsed = datetime.now(timezone.utc) - self.last_activity
@@ -129,7 +115,6 @@ class Session:
 
 @dataclass
 class AuditRecord:
-    """Датаклас окремого запису в журналі аудиту."""
 
     timestamp: datetime
     username: str
@@ -137,13 +122,11 @@ class AuditRecord:
 
 
 class AuditLog:
-    """Клас для збереження та відображення історії аудиторських подій."""
 
     def __init__(self) -> None:
         self.records: list[AuditRecord] = []
 
     def add_log(self, username: str, action: str) -> None:
-        """Додавання події в журнал аудиту з поточним часом UTC."""
         record = AuditRecord(
             timestamp=datetime.now(timezone.utc),
             username=username,
@@ -152,7 +135,6 @@ class AuditLog:
         self.records.append(record)
 
     def show_all(self) -> None:
-        """Виведення всіх записів журналу аудиту."""
         print("=== Журнал аудиту (Audit Log) ===")
         for rec in self.records:
             time_str = rec.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -160,7 +142,6 @@ class AuditLog:
 
 
 class UserAccount:
-    """Обліковий запис, що об'єднує User, Session та AuditLog (композиція)."""
 
     def __init__(
         self,
@@ -173,7 +154,6 @@ class UserAccount:
         self.audit_log = audit_log if audit_log is not None else AuditLog()
 
     def login(self, username: str, password: str, ip: str) -> bool:
-        """Автентифікація користувача та відкриття сеансу."""
         if (
             not self.user.active
             or self.user.username != username
@@ -188,7 +168,6 @@ class UserAccount:
         return True
 
     def is_authenticated(self) -> bool:
-        """Перевірка наявності та чинності сесії (без подовження часу сесії)."""
         if self.session is None:
             return False
         return self.session.is_active(SESSION_TIMEOUT_SEC)
